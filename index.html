@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QadamUp — учёба как игра</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* VOICE: весёлый, уверенный, школьный — как экран прокачки в игре
+   IDEA: страница ведёт себя как игровой HUD: уровни, полоска XP, квесты
+   PICTURE: живое демо планировщика в первом экране — им можно пользоваться
+   COLOUR+TYPE: глубокий индиго, кислотный лайм, фиолетовый; Unbounded + Nunito
+   LAYOUT: полосы во всю ширину, контент до 1200px, на телефоне всё в колонку */
+:root{color-scheme:light dark;--bg:light-dark(#F7F5EE,#120D33);--ink:light-dark(#1B1446,#F3F1FF);--soft:light-dark(#4A4470,#C9C4EA);--card:light-dark(#FFFFFF,#221A55);--line:light-dark(#E2DEF3,#3A3175);--deep:#1B1446;--lime:#C6F432;--vio:light-dark(#6C4CF5,#A992FF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Nunito',Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Unbounded',Tahoma,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,44px);margin-bottom:14px}h3{font-size:19px;margin-bottom:6px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.wrap{max-width:1200px;margin:0 auto}
+.sub{color:var(--soft);max-width:62ch;margin:0 0 28px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+.card p{margin:0;color:var(--soft)}
+.note{font-size:13px;color:var(--soft)}
+.btn{font:800 16px 'Nunito',sans-serif;min-height:44px;padding:10px 20px;border-radius:999px;border:0;cursor:pointer;background:var(--lime);color:#1B1446}
+.btn:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#F3F1FF}
+nav .wrap{display:flex;align-items:center;gap:22px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px 'Unbounded',sans-serif;color:#F3F1FF;text-decoration:none}
+.logo b{color:var(--lime)}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav .links a{color:#C9C4EA;text-decoration:none;font-weight:600;padding:8px 0}
+nav .links a:hover{color:var(--lime)}
+@media(max-width:700px){nav .links{display:none}}
+</style>
+<nav><div class="wrap" style="padding:10px 0">
+<a class="logo" href="#top"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#C6F432"/><path d="M18 78H38V62H54V46H70V30H82" fill="none" stroke="#1B1446" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M68 18L84 30 68 40" fill="none" stroke="#6C4CF5" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/></svg>Qadam<b>Up</b></a>
+<div class="links"><a href="#idea">Идея</a><a href="#product">Продукт</a><a href="#money">Финансы</a><a href="#ads">Реклама</a><a href="#qa">Вопросы инвесторов</a></div>
+</div></nav>
+
+<style>
+.hero{background:var(--deep);color:#F3F1FF;padding-top:clamp(28px,4vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,78px);letter-spacing:-1px}
+.hero h1 b{color:var(--lime)}
+.hero .lead{font-size:clamp(18px,2vw,22px);color:#C9C4EA;margin:18px 0 26px;max-width:34ch}
+.pills{display:flex;gap:10px;flex-wrap:wrap}.pill{border:1px solid #4A4190;border-radius:999px;padding:6px 14px;font-weight:600;color:#C9C4EA;font-size:15px}
+.app{background:#F7F5EE;color:#1B1446;border-radius:30px;padding:22px;box-shadow:0 30px 60px -20px #000a,0 0 0 8px #2A2260}
+.hud{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ava{width:54px;height:54px;border-radius:16px;background:#6C4CF5;display:grid;place-items:center;color:#C6F432;font:800 20px 'Unbounded',sans-serif;flex:none;transition:transform .3s}
+.ava.pop{transform:scale(1.18) rotate(-6deg)}
+.hud .meta{flex:1}.hud .lv{font:700 15px 'Unbounded',sans-serif}
+.bar{height:14px;border-radius:9px;background:#E2DEF3;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6C4CF5,#C6F432);transition:width .5s}
+.streak{text-align:center;font:800 13px 'Nunito';color:#4A4470}.streak b{display:block;font:800 22px 'Unbounded',sans-serif;color:#F2600C}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:300px;overflow:auto}
+.tasks li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E2DEF3;border-radius:14px;padding:8px 12px}
+.tasks li.done span{text-decoration:line-through;color:#8A85A8}
+.tasks input[type=checkbox]{width:24px;height:24px;accent-color:#6C4CF5;flex:none}
+.tasks span{flex:1}
+.tag{font:800 12px 'Nunito';padding:3px 9px;border-radius:999px;background:#ECE8FF;color:#4B2FD0;white-space:nowrap}
+.tag.sor{background:#FFE3D3;color:#A83E00}
+.del{border:0;background:none;color:#8A85A8;font-size:22px;width:36px;height:36px;cursor:pointer;border-radius:10px}
+.add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.add input{flex:1 1 180px;font:16px 'Nunito';min-height:44px;border-radius:12px;border:1px solid #CFC9EC;padding:0 12px;background:#fff;color:#1B1446}
+.add select{font:16px 'Nunito';min-height:44px;border-radius:12px;border:1px solid #CFC9EC;padding:0 8px;background:#fff;color:#1B1446}
+.toast{min-height:24px;margin-top:10px;font-weight:800;color:#4B2FD0}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+<div>
+<h1>Учёба — как игра. Каждый шаг — <b>новый уровень</b></h1>
+<p class="lead">QadamUp — игровой планировщик для школьников Казахстана. Делай домашку, получай опыт, прокачивай аватар и не забывай о СОР и СОЧ.</p>
+<div class="pills"><span class="pill">«Қадам» — значит «шаг»</span><span class="pill">5–11 классы</span><span class="pill">Бесплатно + Premium 990 ₸</span></div>
+</div>
+<div class="app" aria-label="Демо планировщика QadamUp">
+<div class="hud"><div class="ava" id="ava">1</div><div class="meta"><div class="lv" id="lv">Уровень 1 · Новичок</div><div class="bar"><i id="xpbar"></i></div><div class="note" id="xptxt" style="color:#4A4470">0 / 100 XP</div></div><div class="streak"><b id="streak">3</b>дня подряд</div></div>
+<ul class="tasks" id="tasks"></ul>
+<form class="add" id="addf"><input id="newt" placeholder="Новое задание, например: выучить стих" aria-label="Новое задание" maxlength="60"><select id="newk" aria-label="Тип"><option value="ДЗ">ДЗ · +20 XP</option><option value="СОР">СОР · +40 XP</option><option value="ЕНТ">ЕНТ · +30 XP</option></select><button class="btn">Добавить</button></form>
+<div class="toast" id="toast" aria-live="polite">Отметь задание — получи XP 👆</div>
+</div>
+</div></header>
+
+<style>.prob .grid .card h3{color:var(--vio)}.big{font:800 clamp(28px,4vw,40px) 'Unbounded',sans-serif;color:var(--vio);display:block;margin-bottom:6px}</style>
+<section class="band prob" id="idea"><div class="wrap">
+<h2>Какую проблему мы решаем</h2>
+<p class="sub">Школьники забывают задания, откладывают учёбу и нервничают перед СОР, СОЧ и ЕНТ. Электронный дневник показывает оценки, но не мотивирует. Игры мотивируют отлично — поэтому мы взяли механику игр и перенесли её на учёбу.</p>
+<div class="grid">
+<div class="card"><h3>Хаос с заданиями</h3><p>ДЗ, СОР и СОЧ разбросаны по чатам и дневнику — легко что-то пропустить.</p></div>
+<div class="card"><h3>Нет мотивации</h3><p>Телефон с играми всегда интереснее, чем открыть учебник.</p></div>
+<div class="card"><h3>Стресс перед ЕНТ</h3><p>Подготовку откладывают, а потом учат всё в последнюю неделю.</p></div>
+</div>
+</div></section>
+
+<style>.feat{background:light-dark(#ECE8FF,#1A1446)}.feat .card{display:flex;flex-direction:column;gap:6px}.ic{width:44px;height:44px;border-radius:12px;background:var(--lime);display:grid;place-items:center;margin-bottom:6px}
+.plans{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:28px}
+.plan{border-radius:24px;padding:26px;background:var(--card);border:1px solid var(--line)}.plan.pro{background:#1B1446;color:#F3F1FF;border-color:#1B1446}
+.plan .price{font:800 34px 'Unbounded',sans-serif;white-space:nowrap}.plan.pro .price{color:var(--lime)}
+.plan ul{margin:12px 0 0;padding-left:20px}.plan.pro li{color:#C9C4EA}</style>
+<section class="band feat" id="product"><div class="wrap">
+<h2>Что мы предлагаем</h2>
+<p class="sub">Мобильное и веб-приложение: планировщик, в котором каждое выполненное задание приносит очки опыта.</p>
+<div class="grid">
+<div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1446" stroke-width="2.5" stroke-linecap="round"><path d="M4 18l5-5 4 3 7-8"/></svg></div><h3>Опыт и уровни</h3><p>ДЗ +20 XP, СОР +40 XP. 100 XP — новый уровень и новый скин.</p></div>
+<div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1446" stroke-width="2.5" stroke-linecap="round"><path d="M12 3c2 4 6 5 6 10a6 6 0 01-12 0c0-3 2-4 3-6 1 2 2 2 3 3 0-3 0-5 0-7z"/></svg></div><h3>Серии дней</h3><p>Учишься каждый день — серия растёт. Пропустил — начинаешь заново.</p></div>
+<div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1446" stroke-width="2.5" stroke-linecap="round"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg></div><h3>Напоминания</h3><p>Заранее предупреждает о СОР, СОЧ и пробных ЕНТ.</p></div>
+<div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1446" stroke-width="2.5" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg></div><h3>Рейтинг класса</h3><p>Дружеское соревнование и командные челленджи между классами.</p></div>
+</div>
+<div class="plans">
+<div class="plan"><h3>Бесплатно</h3><div class="price">0 ₸</div><ul><li>Задания и напоминания</li><li>XP, уровни, серии</li><li>Рейтинг класса</li></ul></div>
+<div class="plan pro"><h3>Premium</h3><div class="price">990 ₸ / мес</div><ul><li>Скины и питомцы для аватара</li><li>Таймер концентрации</li><li>План подготовки к ЕНТ</li><li>Режим для родителей: прогресс ребёнка</li></ul></div>
+<div class="plan"><h3>Для школ</h3><div class="price">50 000 ₸ / год</div><ul><li>Лицензия на всю школу</li><li>Кабинет учителя</li><li>Челленджи между классами</li></ul></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Кто наши клиенты</h2>
+<div class="grid">
+<div class="card"><h3>Школьники 5–11 классов</h3><p>Пользуются приложением каждый день. Любят игры, хотят учиться лучше.</p></div>
+<div class="card"><h3>Родители</h3><p>Платят за Premium, чтобы видеть прогресс ребёнка без ссор и контроля.</p></div>
+<div class="card"><h3>Школы и лицеи</h3><p>Покупают лицензию на школу, чтобы повысить успеваемость.</p></div>
+</div>
+<p class="sub" style="margin-top:20px">Начинаем со своей школы в Астане, потом — соседние школы и весь Казахстан.</p>
+</div></section>
+
+<style>.money{background:var(--deep);color:#F3F1FF}.money .sub{color:#C9C4EA}.money .card{background:#221A55;border-color:#3A3175}.money .card p{color:#C9C4EA}.money .big{color:var(--lime)}
+table{border-collapse:collapse;width:100%;min-width:560px;margin-top:22px;font-size:16px}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #3A3175;white-space:nowrap}th{font:700 13px 'Unbounded',sans-serif;color:var(--lime)}td.n,th.n{text-align:right}tr.tot td{font-weight:800;color:var(--lime)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.rows{display:grid;gap:10px}.r{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}.r .t{height:12px;border-radius:7px;background:#3A3175;overflow:hidden}.r .t i{display:block;height:100%;background:var(--lime)}.r b{white-space:nowrap}</style>
+<section class="band money" id="money"><div class="wrap">
+<h2>Себестоимость, цена и прибыль</h2>
+<p class="sub">Продукт цифровой, поэтому почти вся выручка — прибыль. Код и дизайн делает сама команда, деньги нужны на сервер и рекламу.</p>
+<div class="grid">
+<div class="card"><span class="big">990 ₸</span><p>цена Premium в месяц</p></div>
+<div class="card"><span class="big">90 ₸</span><p>себестоимость одного подписчика: сервер ≈ 50 ₸ + комиссия оплаты ≈ 40 ₸</p></div>
+<div class="card"><span class="big">900 ₸</span><p>прибыль с одного подписчика (≈ 91%)</p></div>
+<div class="card"><span class="big">56</span><p>подписчиков в месяц — точка безубыточности (50 000 ₸ расходов ÷ 900 ₸)</p></div>
+</div>
+<div class="split">
+<div><h3>Стартовые вложения — 200 000 ₸</h3><div class="rows" id="inv"></div></div>
+<div><h3>Прогноз на год</h3><div class="scroll"><table>
+<thead><tr><th>Месяц</th><th class="n">Пользователи</th><th class="n">Платят</th><th class="n">Доход</th><th class="n">Расходы</th><th class="n">Прибыль</th></tr></thead>
+<tbody><tr><td>3-й</td><td class="n">600</td><td class="n">30</td><td class="n">29 700 ₸</td><td class="n">52 700 ₸</td><td class="n">−23 000 ₸</td></tr>
+<tr><td>6-й</td><td class="n">1 500</td><td class="n">90</td><td class="n">89 100 ₸</td><td class="n">58 100 ₸</td><td class="n">+31 000 ₸</td></tr>
+<tr class="tot"><td>12-й</td><td class="n">4 000</td><td class="n">280</td><td class="n">277 200 ₸</td><td class="n">95 200 ₸</td><td class="n">+182 000 ₸</td></tr></tbody></table></div>
+<p class="note" style="color:#C9C4EA">Прогноз команды: в Premium переходят 5–7% пользователей. Расходы = постоянные (хостинг и реклама 50–70 тыс. ₸) + 90 ₸ на каждого подписчика.</p></div>
+</div>
+</div></section>
+
+<style>.ads .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.insta{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;margin-top:34px;align-items:start}@media(max-width:760px){.insta{grid-template-columns:minmax(0,1fr)}}
+.phone{background:#fff;color:#1B1446;border-radius:28px;border:8px solid #1B1446;padding:14px;max-width:320px}
+.ph-top{display:flex;gap:12px;align-items:center}.ph-top .ava{width:62px;height:62px;border-radius:50%}.ph-st{display:flex;gap:14px;font-size:13px;text-align:center}.ph-st b{display:block;font-size:16px}
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}.posts div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;text-align:center;font:800 11px 'Unbounded',sans-serif;padding:4px}
+.script{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}.script li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.script b{font-family:'Unbounded',sans-serif;font-size:14px;color:var(--vio);white-space:nowrap}</style>
+<section class="band ads" id="ads"><div class="wrap">
+<h2>Как привлечь покупателей</h2>
+<div class="grid">
+<div class="card"><h3>TikTok и Reels</h3><p>Смешные ролики «до и после QadamUp» и реклама на 30 секунд.</p></div>
+<div class="card"><h3>Амбассадоры</h3><p>Один ученик в каждом классе рассказывает друзьям и получает Premium.</p></div>
+<div class="card"><h3>«Приведи друга»</h3><p>Неделя Premium и тебе, и другу.</p></div>
+<div class="card"><h3>Плакаты с QR-кодом</h3><p>В школах, кружках и учебных центрах.</p></div>
+<div class="card"><h3>Челлендж классов</h3><p>Класс с наибольшим XP за месяц получает приз.</p></div>
+<div class="card"><h3>Родительские собрания</h3><p>Показываем родителям режим прогресса.</p></div>
+</div>
+<div class="insta">
+<div><h3>Страница в Instagram (макет)</h3>
+<div class="phone" aria-label="Макет профиля Instagram @qadamup.kz">
+<div class="ph-top"><div class="ava">Q</div><div class="ph-st"><div><b>24</b>поста</div><div><b>1 250</b>подписчиков</div><div><b>18</b>подписок</div></div></div>
+<p style="margin:10px 0 0;font-size:14px"><b>QadamUp · учёба как игра</b><br>Делай ДЗ — получай XP 🎮<br>Напоминания о СОР и СОЧ<br>Скачай бесплатно 👇</p>
+<div class="posts"><div style="background:#C6F432">LVL UP!</div><div style="background:#1B1446;color:#C6F432">СОЧ через 3 дня</div><div style="background:#6C4CF5;color:#fff">Топ-класс недели</div><div style="background:#FFE3D3">До / после</div><div style="background:#ECE8FF">7 дней 🔥</div><div style="background:#1B1446;color:#fff">Приведи друга</div></div>
+</div>
+<p class="note">Цифры подписчиков — пример для макета.</p></div>
+<div><h3>Сценарий рекламного ролика (30 секунд)</h3>
+<ol class="script">
+<li><b>0–5 с</b><span>Вечер. Ученик в панике: «Завтра СОР?! Я не знал!» Телефон завален чатами.</span></li>
+<li><b>5–12 с</b><span>Голос: «Знакомо?» Друг показывает QadamUp: «У меня напоминание пришло ещё неделю назад».</span></li>
+<li><b>12–22 с</b><span>Быстрые кадры: галочка — «+40 XP», полоска опыта заполняется, «LEVEL UP!», аватар получает новый скин, серия 7 дней.</span></li>
+<li><b>22–27 с</b><span>Оба героя в классе спокойно пишут СОР и улыбаются.</span></li>
+<li><b>27–30 с</b><span>Логотип и слоган: «QadamUp. Учёба — как игра. Скачай бесплатно».</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<style>.qa details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px}.qa summary{cursor:pointer;padding:18px 20px;font:700 17px 'Unbounded',sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px}.qa summary::after{content:'+';color:var(--vio);font-size:24px;line-height:1}.qa details[open] summary::after{content:'−'}.qa details p{margin:0;padding:0 20px 18px;color:var(--soft)}</style>
+<section class="band qa" id="qa"><div class="wrap" style="max-width:900px">
+<h2>Ответы на вопросы инвесторов</h2>
+<details open><summary>Почему покупатель выберет именно ваш продукт?</summary><p>Потому что с QadamUp учиться интересно, как играть. Школьник получает опыт, уровни и награды за реальные задания, а родитель видит прогресс без постоянных проверок. Базовая версия бесплатная, поэтому попробовать легко.</p></details>
+<details><summary>Чем ваш товар отличается от конкурентов?</summary><p>Электронный дневник показывает оценки, но не мотивирует. Обычные планировщики вроде Google Календаря скучные и не знают про СОР, СОЧ и ЕНТ. Игровые приложения для задач есть, но они на английском и не для школы. QadamUp — на русском и казахском, сделан под казахстанскую школу и соединяет планировщик с игрой.</p></details>
+<details><summary>Сколько денег необходимо для запуска бизнеса?</summary><p>200 000 ₸: 120 000 ₸ на рекламу в первые три месяца, 30 000 ₸ на дизайн и плакаты, 20 000 ₸ на домен и хостинг на год, 15 000 ₸ на публикацию в Google Play и 15 000 ₸ резерв. Программирование и дизайн делает сама команда.</p></details>
+<details><summary>Когда ваш бизнес начнёт приносить прибыль?</summary><p>По нашему прогнозу — на 5–6-м месяце, когда платящих подписчиков станет больше 56. К концу первого года прибыль может быть около 180 000 ₸ в месяц, а вложения окупятся примерно за 9 месяцев. Это прогноз, а не гарантия.</p></details>
+<details><summary>Что вы будете делать, если продукт не будут покупать?</summary><p>У нас есть план Б. Сначала спросим пользователей, чего им не хватает, и изменим цену или функции — например, сделаем Premium дешевле или по подписке на год. Если школьники не платят, продаём лицензии школам и учебным центрам. А если и это не сработает — бесплатная версия с рекламой от кружков и учебных центров.</p></details>
+</div></section>
+
+<style>footer{background:var(--deep);color:#C9C4EA;text-align:center}footer .wrap{display:grid;gap:10px;justify-items:center}footer b{color:var(--lime);font-family:'Unbounded',sans-serif}</style>
+<footer class="band"><div class="wrap">
+<div class="logo" style="justify-content:center">Qadam<b>Up</b></div>
+<p style="margin:0">Учёба — как игра. Каждый шаг — новый уровень.</p>
+<p class="note" style="color:#9C97C4;margin:0">Школьный проект «Мой первый стартап» · Астана · 2026</p>
+</div></footer>
+
+<script>
+{
+const inv=[['Реклама (3 мес.)',120000],['Дизайн, плакаты',30000],['Домен и хостинг',20000],['Google Play',15000],['Резерв',15000]];
+const fmt=n=>n.toLocaleString('ru-RU').replace(/,/g,' ')+' ₸';
+document.getElementById('inv').innerHTML=inv.map(([k,v])=>`<div class="r"><span>${k}</span><span class="t"><i style="width:${v/1200}%"></i></span><b>${fmt(v)}</b></div>`).join('');
+
+const XP={'ДЗ':20,'СОР':40,'ЕНТ':30};
+const ranks=['Новичок','Ученик','Знаток','Мастер','Легенда'];
+let s={xp:0,streak:3,tasks:[['Алгебра: № 245–248','ДЗ',false],['СОР по истории Казахстана','СОР',false],['Английский: выучить 10 слов','ДЗ',false],['Пробный тест ЕНТ: математика','ЕНТ',false]]};
+try{const v=JSON.parse(localStorage.getItem('qadamup-demo'));if(v&&Array.isArray(v.tasks))s=v}catch(e){}
+const save=()=>{try{localStorage.setItem('qadamup-demo',JSON.stringify(s))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+function render(){
+const lv=Math.floor(s.xp/100)+1,cur=s.xp%100;
+$('lv').textContent=`Уровень ${lv} · ${ranks[Math.min(lv-1,ranks.length-1)]}`;
+$('ava').textContent=lv;$('xpbar').style.width=cur+'%';$('xptxt').textContent=`${cur} / 100 XP · всего ${s.xp} XP`;$('streak').textContent=s.streak;
+$('tasks').innerHTML=s.tasks.length?s.tasks.map((t,i)=>`<li class="${t[2]?'done':''}"><input type="checkbox" data-i="${i}" ${t[2]?'checked':''} aria-label="Выполнено: ${esc(t[0])}"><span>${esc(t[0])}</span><em class="tag ${t[1]==='СОР'?'sor':''}">${esc(t[1])} +${XP[t[1]]||20}</em><button class="del" data-d="${i}" aria-label="Удалить">×</button></li>`).join(''):'<li><span>Все задания удалены. Добавь новое ниже.</span></li>';
+}
+$('tasks').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefined)return;const t=s.tasks[i];const before=Math.floor(s.xp/100);const g=XP[t[1]]||20;
+t[2]=e.target.checked;s.xp=Math.max(0,s.xp+(t[2]?g:-g));
+if(t[2]&&Math.floor(s.xp/100)>before){$('toast').textContent='🎉 LEVEL UP! Новый уровень и новый скин!';$('ava').classList.add('pop');setTimeout(()=>$('ava').classList.remove('pop'),400)}
+else $('toast').textContent=t[2]?`+${g} XP! Так держать`:`−${g} XP`;
+save();render()});
+$('tasks').addEventListener('click',e=>{const d=e.target.dataset.d;if(d===undefined)return;s.tasks.splice(d,1);save();render()});
+$('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('newt').value.trim();if(!v)return;s.tasks.push([v,$('newk').value,false]);$('newt').value='';$('toast').textContent='Задание добавлено. Выполни — получишь XP';save();render()});
+render();
+}
+</script>
+</body>
+</html>
